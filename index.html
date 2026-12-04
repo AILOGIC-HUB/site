@@ -344,6 +344,20 @@ p{text-wrap:pretty}
 .pill-photos::before{content:"";position:absolute;inset:-8px -4px}
 .pill-photos:hover{background:rgba(6,19,38,.9);border-color:#fff}
 .pill .i{width:15px;height:15px}
+/* rodada 208 do Hub (reunião de 04/12): passar as fotos direto no card, sem abrir o imóvel */
+.pill-nav{gap:2px;padding:0 3px;min-height:32px;letter-spacing:0;text-transform:none}
+.pf-b,.pf-n{position:relative;display:inline-grid;place-items:center;border:0;background:none;color:#fff;font:inherit;cursor:pointer;padding:0}
+.pf-b{width:26px;height:26px;border-radius:50%;transition:background-color .2s ease}
+.pf-b .i{width:15px;height:15px}
+.pf-b:hover{background:rgba(255,255,255,.18)}
+.pf-b::before{content:"";position:absolute;inset:-9px -3px}
+.pf-n{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 5px;border-radius:8px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.pf-n .i{width:14px;height:14px}
+.pf-n:hover{background:rgba(255,255,255,.12)}
+.pf-b:focus-visible,.pf-n:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.card-photo img.pf-novo{position:absolute;inset:0;opacity:0;transition:opacity .35s ease,transform 1.2s var(--ease)}
+.card-photo img.pf-novo.is-on{opacity:1}
+@media (prefers-reduced-motion:reduce){.card-photo img.pf-novo{transition:none}}
 .card-actions{position:absolute;right:6px;top:8px;z-index:2;display:flex;flex-direction:column;gap:2px}
 .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;min-height:44px;padding:4px 2px;border:0;border-radius:12px;background:transparent;color:#fff;font-size:10.5px;font-weight:500;line-height:1.15;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.65);transition:background-color .2s ease}
 .act:hover{background:rgba(6,19,38,.5)}
@@ -2421,8 +2435,33 @@ p{text-wrap:pretty}
   const favs = new Set(store.get('alh:favs', []));
   let filter = 'todos';
 
+  /* Fotos no card (rodada 208 do Hub): a primeira é a capa do imóvel; as setas passam as fotos ali mesmo, sem abrir o
+     imóvel, e o contador abre a galeria na foto que está no card. */
+  const cardFoto = new Map();   // id -> índice da foto mostrada no card
+  function fotosDoCard(i) { const l = photosOf(i), c = safeUrl(i.foto); return c ? [c].concat(l.filter(u => u !== c)) : l; }
+  function passarFoto(id, d) {
+    const it = byId(id); if (!it) return;
+    const l = fotosDoCard(it); if (l.length < 2) return;
+    const k = ((cardFoto.get(String(id)) || 0) + d + l.length) % l.length;
+    cardFoto.set(String(id), k);
+    $$(`.card[data-id="${CSS.escape(String(id))}"]`).forEach(card => {
+      const box = $('.card-photo', card); if (!box) return;
+      const antigas = $$('img', box), nova = new Image();
+      nova.className = 'pf-novo'; nova.alt = antigas[0] ? antigas[0].alt : ''; nova.decoding = 'async'; nova.width = 900; nova.height = 1100;
+      nova.src = sized(l[k], 900);
+      const pronto = () => requestAnimationFrame(() => {
+        nova.classList.add('is-on');
+        setTimeout(() => { antigas.forEach(v => v.parentNode && v.parentNode.removeChild(v)); nova.classList.remove('pf-novo', 'is-on'); }, reduceMotion.matches ? 0 : 380);
+      });
+      nova.addEventListener('load', pronto, { once: true });
+      nova.addEventListener('error', () => { if (nova.parentNode) nova.parentNode.removeChild(nova); }, { once: true });
+      box.appendChild(nova);
+      const kk = $('.pf-k', card); if (kk) kk.textContent = String(k + 1);
+    });
+    const pre = new Image(); pre.src = sized(l[(k + d + l.length) % l.length], 900);   // a seguinte já fica carregada
+  }
   function cardHTML(i, k) {
-    const fotos = photosOf(i);
+    const fotos = fotosDoCard(i);
     const img = sized(i.foto || fotos[0], 900);
     const alt = fotos.find(u => u !== i.foto);
     const faved = favs.has(String(i.id));
@@ -2433,7 +2472,7 @@ p{text-wrap:pretty}
         <div class="card-pills">
           <span class="pill pill-match"${m ? '' : ' hidden'}>${esc(m)}</span>
           <span class="pill">${esc(tagOf(i))}${ehExemplo() ? ' · Exemplo' : ''}</span>
-          <button class="pill pill-photos" type="button" data-action="gallery" data-id="${id}" aria-label="Ver as ${fotos.length} fotos de ${t}">${ico('photos')}${fotos.length}</button>
+          ${fotos.length > 1 ? `<span class="pill pill-nav" role="group" aria-label="Fotos de ${t}"><button class="pf-b" type="button" data-action="foto-ant" data-id="${id}" aria-label="Foto anterior de ${t}">${ico('chev-l')}</button><button class="pf-n" type="button" data-action="gallery" data-id="${id}" aria-label="Ver as ${fotos.length} fotos de ${t}">${ico('photos')}<span><span class="pf-k">1</span>/${fotos.length}</span></button><button class="pf-b" type="button" data-action="foto-prox" data-id="${id}" aria-label="Próxima foto de ${t}">${ico('chev-r')}</button></span>` : `<button class="pill pill-photos" type="button" data-action="gallery" data-id="${id}" aria-label="Ver as ${fotos.length} fotos de ${t}">${ico('photos')}${fotos.length}</button>`}
         </div>
         <div class="card-actions">
           ${ex ? '' : `<button class="act fav" type="button" data-action="fav" data-id="${id}" aria-pressed="${faved}" aria-label="Salvar ${t}">${ico('heart')}<span aria-hidden="true">Salvar</span></button>`}
@@ -3320,6 +3359,7 @@ p{text-wrap:pretty}
   // depois da entrada, os cards param de animar (mover um card no carrossel reiniciaria a animação)
   function settleSoon() { clearTimeout(V.settleT); V.settleT = setTimeout(() => grid.classList.add('settled'), 1700); }
   function renderGrid() {
+    cardFoto.clear();   // os cards voltam para a capa
     if (regiao && !IMOVEIS.some(i => regKey(i) === regiao)) regiao = null;   // a vitrine mudou (exemplos -> imoveis reais)
     // rodada 196 do Hub: unidade de lancamento de construtora fica na secao Lancamentos (e no filtro "Lancamentos"), nao enche a vitrine
     const soLanc = !IMOVEIS.some(i => !i.lanc);   // so ha lancamentos publicados: a vitrine mostra eles em vez de ficar vazia
@@ -4295,7 +4335,9 @@ p{text-wrap:pretty}
       case 'emp': openEmp(a.dataset.emp); break;   // rodada 196 do Hub
       case 'emp-foto': openGallery(byId(id), Number(a.dataset.k) || 0); break;
       case 'emp-sam': { const it = byId(id); closeDialog(empModal, { restoreFocus: false }); Sam.open({ imovel: it }); break; }
-      case 'gallery': { const it = byId(id); openGallery(it, dsIndiceGaleria(it)); break; }
+      case 'gallery': { const it = byId(id); const noCard = !!a.closest('.card') && !a.closest('.modal'); openGallery(it, noCard ? Math.max(0, photosOf(it).indexOf(fotosDoCard(it)[cardFoto.get(String(id)) || 0])) : dsIndiceGaleria(it)); break; }
+      case 'foto-ant': passarFoto(id, -1); break;
+      case 'foto-prox': passarFoto(id, 1); break;
       case 'fav': toggleFav(id, a); break;
       case 'share': shareImovel(byId(id)); break;
       case 'visit': abrirVisita(byId(id)); break;
