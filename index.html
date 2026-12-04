@@ -673,7 +673,31 @@ p{text-wrap:pretty}
 .modal-card--detail{height:min(760px,calc(100vh - 2 * clamp(12px,3vw,32px)));overflow:hidden}
 .detail{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%}
 .detail-media{position:relative;min-height:0}
-.detail-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.detail-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+/* fotos do detalhe passando sozinhas (04/12/2026): a que entra aparece em fade e aproxima devagar; barras no alto */
+.detail-media{overflow:hidden;isolation:isolate;touch-action:pan-y}
+.detail-media.ds .ds-img{opacity:0;transform:scale(1.045);transition:opacity .9s ease,transform 0s linear .9s}
+.detail-media.ds .ds-img.is-on{z-index:1;opacity:1;transform:none;transition:opacity .9s ease,transform 7s cubic-bezier(.2,.6,.35,1)}
+.detail-media.ds::before{content:"";position:absolute;inset:0 0 auto;z-index:2;height:96px;background:linear-gradient(rgba(3,9,18,.5),rgba(3,9,18,0));pointer-events:none}
+.ds-bars{position:absolute;top:16px;left:18px;right:18px;z-index:3;display:flex;align-items:center;gap:4px;pointer-events:none}
+.ds-bars i{position:relative;flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.34);overflow:hidden}
+.ds-bars i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left center}
+.ds-bars i.feito::after{transform:none}
+.ds-bars i.atual::after{animation:fill 5s linear forwards}
+.detail-media.is-paused .ds-bars i.atual::after{animation-play-state:paused}
+.detail-media.no-auto .ds-bars i.atual::after{animation:none;transform:none}
+.ds-count{flex:none;font-size:12px;font-weight:600;letter-spacing:.08em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.ds-nav{position:absolute;top:50%;z-index:3;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(6,19,38,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;cursor:pointer;opacity:0;transition:opacity .25s ease,background-color .2s ease}
+.ds-nav .i{width:20px;height:20px}
+.ds-prev{left:14px}.ds-next{right:14px}
+.detail-media:hover .ds-nav,.ds-nav:focus-visible{opacity:1}
+.ds-nav:hover{background:rgba(6,19,38,.82)}
+@media (hover:none){.ds-nav{opacity:.92}}
+.ds-pills{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:8px}
+.ds-pills .photos-btn{position:static}
+.ds-pause{width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(6,19,38,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
+.ds-pause:hover{background:rgba(6,19,38,.78);border-color:#fff}
+.ds-pause .i{width:16px;height:16px}
 .detail-body{--dpad:clamp(24px,3.6vw,44px);display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;padding:var(--dpad) var(--dpad) 0}
 .detail-body > *{flex-shrink:0}
 .detail-body h2{margin:0;font-size:clamp(30px,3.2vw,42px);font-weight:700;line-height:1;letter-spacing:-.05em}
@@ -719,6 +743,9 @@ p{text-wrap:pretty}
   .modal-card--detail{height:auto;overflow:auto}
   .detail{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto}
   .detail-media{aspect-ratio:4/3}
+  .ds-bars{top:14px;left:14px;right:70px}
+  .ds-nav{width:40px;height:40px;margin-top:-20px}
+  .ds-prev{left:10px}.ds-next{right:10px}
   .detail-body{overflow:visible}
 }
 @media (max-width:420px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-cta .cta{font-size:13.5px;padding:0 6px}}
@@ -1918,10 +1945,10 @@ p{text-wrap:pretty}
   // enquanto o site nao alcanca a vitrine do Hub, os imoveis sao exemplos e aparecem marcados assim
   const ehExemplo = () => IMOVEIS === DEMO;
   const pedidoVisita = i => ehExemplo()
-    ? `Olá! Vi no site o exemplo ${i.titulo} (${i.bairro}) e quero conhecer imóveis parecidos.`
+    ? `Olá! Vi no site o exemplo ${i.titulo}${localDe(i) ? ` (${localDe(i)})` : ''} e quero conhecer imóveis parecidos.`
     : `Olá! Quero agendar uma visita: ${i.titulo} (cód. ${i.codigo}).`;
   const pedidoProposta = i => ehExemplo()
-    ? `Olá! Vi no site o exemplo ${i.titulo} (${i.bairro}) e quero conversar sobre uma proposta em um imóvel parecido.`
+    ? `Olá! Vi no site o exemplo ${i.titulo}${localDe(i) ? ` (${localDe(i)})` : ''} e quero conversar sobre uma proposta em um imóvel parecido.`
     : `Olá! Quero fazer uma proposta para ${i.titulo} (cód. ${i.codigo}).`;
   const fitsFaixa = (i, f) => !f || (i.ofertas && i.ofertas.length > 1 ? i.ofertas : [i]).some(o => (f.min === undefined || o.preco >= f.min * 0.9) && (f.max === undefined || o.preco <= f.max * 1.1));
   // link antigo de uma oferta (ex.: o codigo de locacao) abre o cartao unico do imovel
@@ -1974,6 +2001,8 @@ p{text-wrap:pretty}
     return out;
   }
   const photosOf = i => (Array.isArray(i.fotos) && i.fotos.length ? i.fotos : [i.foto]).map(safeUrl).filter(Boolean);
+  // bairro e cidade juntos, sem virgula ou ponto soltos quando o imovel nao tem bairro (", Porto Feliz", 04/12/2026)
+  const localDe = (i, sep = ', ') => [i.bairro, i.cidade].filter(Boolean).join(sep);
   const firstSentence = t => (String(t || '').match(/^.*?[.!?](\s|$)/) || [String(t || '')])[0].trim();
   // Texto do banner (rodada 189 do Hub): a descricao curta, que e o primeiro texto que o cliente le; sem ela, a primeira
   // frase de verdade da descricao. Linhas so em MAIUSCULAS (FAZENDA ALVORADA, O IMOVEL, PORTO FELIZ | SP) e marcadores (•)
@@ -2208,7 +2237,10 @@ p{text-wrap:pretty}
       t.hidden = reduceMotion.matches;
     }
   };
-  function onStackChange() { Hero.sync(); }
+  // fotos do detalhe passando sozinhas (o resto fica em DETALHE)
+  const DS = { vez: 0, item: null, raw: [], i: 0, alvo: 0, ruins: new Set(), box: null, pausado: false };
+  const DS_MAX_BARRAS = 30;   // acima disso, uma barra só com o contador (3 / 40)
+  function onStackChange() { Hero.sync(); dsSync(); }
 
   heroDots.addEventListener('click', e => { const b = e.target.closest('[data-slide-to]'); if (b) Hero.go(+b.dataset.slideTo); });
   // a barra de progresso do ponto ativo dita o ritmo do autoplay: terminou, avança
@@ -2298,7 +2330,7 @@ p{text-wrap:pretty}
       panel.hidden = false;
       panel.dataset.label = item.titulo;
       const f = k => $(`[data-f="${k}"]`, panel);
-      f('eyebrow').textContent = `${tagOf(item)} · ${item.bairro}` + (ehExemplo() ? ' · Exemplo' : '');
+      f('eyebrow').textContent = [tagOf(item), item.bairro || item.cidade].filter(Boolean).join(' · ') + (ehExemplo() ? ' · Exemplo' : '');
       f('title').textContent = item.titulo;
       f('title').classList.toggle('longo', item.titulo.length > 44);   // rodada 189: titulo longo com letra menor (no maximo 3 linhas)
       f('sub').textContent = textoBanner(item);
@@ -2397,7 +2429,7 @@ p{text-wrap:pretty}
     const id = esc(i.id), t = esc(i.titulo), m = matchLabel(i), ex = ehExemplo();
     return `
       <article class="card" data-id="${id}" style="--i:${k}">
-        <div class="card-photo media"><img src="${esc(img)}" ${alt ? `data-alt-src="${esc(sized(alt, 900))}"` : ''} alt="${esc(`${i.titulo}, ${i.bairro}`)}" width="900" height="1100" loading="lazy" decoding="async"></div>
+        <div class="card-photo media"><img src="${esc(img)}" ${alt ? `data-alt-src="${esc(sized(alt, 900))}"` : ''} alt="${esc([i.titulo, localDe(i)].filter(Boolean).join(', '))}" width="900" height="1100" loading="lazy" decoding="async"></div>
         <div class="card-pills">
           <span class="pill pill-match"${m ? '' : ' hidden'}>${esc(m)}</span>
           <span class="pill">${esc(tagOf(i))}${ehExemplo() ? ' · Exemplo' : ''}</span>
@@ -2410,7 +2442,7 @@ p{text-wrap:pretty}
           <button class="act" type="button" data-action="details" data-id="${id}" aria-label="Ver detalhes de ${t}">${ico('doc')}<span aria-hidden="true">Detalhes</span></button>
         </div>
         <div class="card-info">
-          <p class="card-loc">${ico('pin')}<span>${esc(i.bairro)}${i.cidade ? ` • ${esc(i.cidade)}` : ''}</span></p>
+          <p class="card-loc">${ico('pin')}<span>${esc(localDe(i, ' • '))}</span></p>
           <h3 class="card-title"><button type="button" data-action="details" data-id="${id}">${i.palavra ? `<span class="card-kw">${esc(i.palavra)}</span><span class="card-sub">${t}</span>` : `<span class="card-title-t">${t}</span>`}</button></h3>
           <p class="card-specs">${esc(specsOf(i).join(' • '))}</p>
           <p class="card-price${!ex && i.ofertas && i.ofertas.length > 1 ? ' duo' : ''}">${ex ? 'Imóvel ilustrativo' : priceHTML(i)}</p>
@@ -3433,7 +3465,7 @@ p{text-wrap:pretty}
     if (!item) return;
     medir('ver_imovel', {}, item);
     const fotos = photosOf(item);
-    const alt = fotos.find(u => u !== item.foto);
+    const lista = dsLista(item), nf = lista.fotos.length, varias = nf > 1;
     const specs = [
       ['area', 'Área', item.area ? `${NUM.format(item.area)} m²` : '—'],
       ['bed', 'Quartos', item.quartos || '—'],
@@ -3445,14 +3477,21 @@ p{text-wrap:pretty}
     const exemplo = ehExemplo();
     const id = esc(item.id), t = esc(item.titulo);
     $('#detail-body').innerHTML = `
-      <div class="detail-media media">
-        <img src="${esc(sized(item.foto || fotos[0], 1400))}" ${alt ? `data-alt-src="${esc(sized(alt, 1400))}"` : ''} alt="${esc(`${item.titulo}, ${item.bairro}`)}" width="1400" height="1050" decoding="async">
-        <button class="photos-btn" type="button" data-action="gallery" data-id="${esc(item.id)}">${ico('photos')} Ver fotos · ${fotos.length}</button>
+      <div class="detail-media media${varias ? ' ds' : ''}">
+        <img class="ds-img is-on" src="${esc(sized(lista.fotos[lista.ini] || item.foto, 1400))}" alt="${esc([item.titulo, localDe(item)].filter(Boolean).join(', ') + (varias ? ` (foto ${lista.ini + 1} de ${nf})` : ''))}" width="1400" height="1050" decoding="async">
+        ${varias ? `<img class="ds-img" alt="" aria-hidden="true" width="1400" height="1050" decoding="async">
+        <div class="ds-bars" aria-hidden="true">${nf <= DS_MAX_BARRAS ? '<i></i>'.repeat(nf) : `<i></i><span class="ds-count">${lista.ini + 1} / ${nf}</span>`}</div>
+        <button class="ds-nav ds-prev" type="button" data-ds="prev" aria-label="Foto anterior">${ico('chev-l')}</button>
+        <button class="ds-nav ds-next" type="button" data-ds="next" aria-label="Próxima foto">${ico('chev-r')}</button>` : ''}
+        <div class="ds-pills">
+          <button class="photos-btn" type="button" data-action="gallery" data-id="${esc(item.id)}">${ico('photos')} Ver fotos · ${fotos.length}</button>
+          ${varias ? `<button class="ds-pause" type="button" data-ds="pause" aria-label="Pausar as fotos">${ico('pause')}</button>` : ''}
+        </div>
       </div>
       <div class="detail-body">
         <p class="eyebrow">${esc(tagOf(item))}${exemplo ? ' · Exemplo' : ''}</p>
         <h2 id="detail-title">${esc(item.palavra || item.titulo)}</h2>${item.palavra ? `<p class="detail-sub">${esc(item.titulo)}</p>` : ''}
-        <p class="detail-loc">${esc(item.bairro)}${item.cidade ? `, ${esc(item.cidade)}` : ''}${item.tipo ? ` · ${esc(item.tipo)}` : ''}</p>
+        <p class="detail-loc">${esc([localDe(item), item.tipo].filter(Boolean).join(' · '))}</p>
         <p class="detail-price${!exemplo && item.ofertas && item.ofertas.length > 1 ? ' duo' : ''}">${exemplo ? 'Imóvel ilustrativo' : priceHTML(item)}</p>
         <dl class="specs">${specs.map(([ic, k, v]) => `<div><dt>${ico(ic)}${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
         ${descDetalhe(item)}
@@ -3474,8 +3513,109 @@ p{text-wrap:pretty}
       </div>`;
     $('.modal-card', detail).scrollTop = 0;
     const corpo = $('.detail-body', detail); if (corpo) corpo.scrollTop = 0;
+    dsIniciar(item, lista);
     openDialog(detail, { focus: $('.modal-x', detail) });
   }
+
+  /* ---- Fotos do detalhe passando sozinhas (pedido de 04/12/2026) ----
+     Como nos destaques do topo, a barra da foto atual dita o ritmo: terminou, entra a próxima. A próxima só entra
+     depois de carregada (com a anterior saindo em fade) e a foto que não carrega é pulada. Para enquanto outra janela
+     está por cima (galeria, proposta, visita), com a aba escondida, com o foco do teclado nas fotos ou pelo botão de
+     pausa. Com "reduzir movimento" ligado no aparelho, não passa sozinha (as setas e o arrastar continuam). */
+  function dsLista(item) {
+    const fotos = photosOf(item), capa = safeUrl(item.foto);
+    if (capa && !fotos.includes(capa)) fotos.unshift(capa);
+    return { fotos, ini: Math.max(0, capa ? fotos.indexOf(capa) : 0) };
+  }
+  function dsIniciar(item, lista) {
+    DS.vez++; DS.item = item; DS.raw = lista.fotos; DS.i = lista.ini; DS.alvo = lista.ini; DS.ruins = new Set(); DS.pausado = false;
+    DS.box = $('.detail-media', detail);
+    if (!DS.box || DS.raw.length < 2) { DS.box = null; return; }
+    const vez = DS.vez, img = $('.ds-img.is-on', DS.box);
+    dsBarras(DS.i, false);
+    const comecar = () => { if (vez === DS.vez) { dsBarras(DS.i, true); dsVizinha(DS.i); } };
+    if (img.complete && img.naturalWidth) comecar();
+    else {
+      img.addEventListener('load', comecar, { once: true });
+      img.addEventListener('error', () => { if (vez === DS.vez) { DS.ruins.add(DS.i); dsIr(DS.i + 1); } }, { once: true });
+    }
+    swipe(DS.box, dir => dsIr(DS.i + dir, dir));
+    dsSync();
+  }
+  function dsVizinha(k) { const n = DS.raw.length, u = DS.raw[(k + 1) % n]; if (u) { const im = new Image(); im.src = sized(u, 1400); } }
+  function dsBarras(k, correr) {
+    if (!DS.box) return;
+    const bars = $$('.ds-bars i', DS.box), um = bars.length === 1;
+    bars.forEach((b, j) => { b.classList.remove('atual'); b.classList.toggle('feito', !um && j < k); });
+    const alvo = um ? bars[0] : bars[k];
+    if (alvo && correr) { void alvo.offsetWidth; alvo.classList.add('atual'); }
+    const c = $('.ds-count', DS.box); if (c) c.textContent = `${k + 1} / ${DS.raw.length}`;
+  }
+  function dsIr(k, dir = 1) {
+    if (!DS.box || !DS.box.isConnected) return;
+    const n = DS.raw.length;
+    k = ((k % n) + n) % n;
+    if (DS.ruins.size >= n - 1 && DS.ruins.has(k)) return;
+    if (DS.ruins.has(k)) { dsIr(k + dir, dir); return; }
+    const vez = DS.vez, [a, b] = $$('.ds-img', DS.box);
+    const on = a.classList.contains('is-on') ? a : b, off = on === a ? b : a;
+    const url = sized(DS.raw[k], 1400);
+    DS.alvo = k;
+    dsBarras(k, false);
+    let feito = false;
+    const pronto = () => {
+      if (feito || vez !== DS.vez || DS.alvo !== k) return; feito = true;
+      off.alt = `${[DS.item.titulo, localDe(DS.item)].filter(Boolean).join(', ')} (foto ${k + 1} de ${n})`; off.removeAttribute('aria-hidden');
+      on.alt = ''; on.setAttribute('aria-hidden', 'true');
+      off.classList.add('is-on'); on.classList.remove('is-on');
+      DS.i = k; dsBarras(k, true); dsVizinha(k);
+    };
+    off.onload = pronto;
+    off.onerror = () => { if (vez !== DS.vez || DS.alvo !== k) return; DS.ruins.add(k); off.classList.remove('img-broken'); dsIr(k + dir, dir); };
+    off.classList.remove('img-broken');
+    if (off.getAttribute('src') === url && off.complete && off.naturalWidth) pronto();
+    else off.src = url;
+  }
+  function dsIndiceGaleria(item) {
+    if (!DS.box || !item || DS.item !== item || !stack.some(d => d.el === detail)) return 0;
+    return Math.max(0, photosOf(item).indexOf(DS.raw[DS.i]));
+  }
+  function dsSync() {
+    const box = DS.box; if (!box || !box.isConnected) return;
+    const a = document.activeElement;
+    const kb = !!a && box.contains(a) && a.matches(':focus-visible') && !a.matches('[data-ds="pause"]');
+    box.classList.toggle('no-auto', reduceMotion.matches);
+    box.classList.toggle('is-paused', DS.pausado || stack[stack.length - 1]?.el !== detail || document.hidden || kb);
+    const p = $('[data-ds="pause"]', box);
+    if (p) {
+      p.hidden = reduceMotion.matches;
+      p.setAttribute('aria-label', DS.pausado ? 'Passar as fotos' : 'Pausar as fotos');
+      $('use', p).setAttribute('href', DS.pausado ? '#i-play' : '#i-pause');
+    }
+  }
+  detail.addEventListener('click', e => {
+    const b = e.target.closest('[data-ds]');
+    if (b) {
+      if (b.dataset.ds === 'pause') { DS.pausado = !DS.pausado; dsSync(); }
+      else { const d = b.dataset.ds === 'next' ? 1 : -1; dsIr(DS.i + d, d); }
+      return;
+    }
+    if (e.target.classList.contains('ds-img') && DS.item) openGallery(DS.item, dsIndiceGaleria(DS.item));
+  });
+  // a barra da foto atual terminou: entra a próxima
+  detail.addEventListener('animationend', e => {
+    if (e.target.matches && e.target.matches('.ds-bars i.atual') && stack[stack.length - 1]?.el === detail) dsIr(DS.i + 1);
+  }, true);
+  detail.addEventListener('focusin', () => dsSync());
+  detail.addEventListener('focusout', () => setTimeout(dsSync));
+  document.addEventListener('visibilitychange', () => dsSync());
+  reduceMotion.addEventListener?.('change', () => dsSync());
+  document.addEventListener('keydown', e => {
+    if (!DS.box || stack[stack.length - 1]?.el !== detail || e.target.closest?.('input,textarea,select')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); dsIr(DS.i + 1, 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); dsIr(DS.i - 1, -1); }
+  });
+  onClose.set(detail, () => { DS.vez++; DS.box = null; });
 
   /* ================= GALERIA (lightbox 2D) ================= */
   const lb = $('#lb'), lbImg = $('#lb-img'), lbThumbs = $('#lb-thumbs');
@@ -3484,7 +3624,7 @@ p{text-wrap:pretty}
     if (!item) return;
     G.item = item; G.fotos = photosOf(item); G.i = start;
     if (!G.fotos.length) return;
-    $('#lb-title').textContent = `${item.palavra ? item.palavra + ' · ' : ''}${item.titulo} · ${item.bairro}`;
+    $('#lb-title').textContent = [item.palavra, item.titulo, item.bairro || item.cidade].filter(Boolean).join(' · ');
     lbThumbs.innerHTML = G.fotos.map((u, k) =>
       `<button class="thumb media" type="button" data-thumb="${k}" aria-label="Foto ${k + 1} de ${G.fotos.length}"><img src="${esc(sized(u, 240))}" alt="" width="88" height="62" loading="lazy" decoding="async"></button>`).join('');
     showPhoto(start);
@@ -3523,6 +3663,10 @@ p{text-wrap:pretty}
     if (e.key === 'ArrowLeft') { e.preventDefault(); showPhoto(G.i - 1); }
   });
   swipe($('#lb-stage'), dir => showPhoto(G.i + dir));
+  onClose.set(lb, () => {   // volta ao detalhe na foto que a pessoa estava vendo na galeria
+    if (!DS.box || DS.item !== G.item) return;
+    const k = DS.raw.indexOf(G.fotos[G.i]); if (k >= 0 && k !== DS.i) dsIr(k);
+  });
 
   function swipe(el, cb) {
     let x0 = null, y0 = 0;
@@ -3706,7 +3850,7 @@ p{text-wrap:pretty}
         im.src = sized(i.foto, 200); th.appendChild(im);
         const txt = document.createElement('span');
         const st = document.createElement('strong'); st.textContent = i.titulo;
-        const sm = document.createElement('small'); sm.textContent = `${i.bairro} · ${priceOf(i)}`;
+        const sm = document.createElement('small'); sm.textContent = [i.bairro || i.cidade, priceOf(i)].filter(Boolean).join(' · ');
         txt.append(st, sm);
         b.append(th, txt);
         b.insertAdjacentHTML('beforeend', ico('arrow'));
@@ -4103,7 +4247,7 @@ p{text-wrap:pretty}
         im.src = sized(i.foto, 200); th.appendChild(im);
         const tx = document.createElement('span');
         const st = document.createElement('strong'); st.textContent = i.titulo;
-        const sm = document.createElement('small'); sm.textContent = `${i.bairro} · ${priceOf(i)}`;
+        const sm = document.createElement('small'); sm.textContent = [i.bairro || i.cidade, priceOf(i)].filter(Boolean).join(' · ');
         tx.append(st, sm); c.append(th, tx); w.appendChild(c);
       });
       vdLog.appendChild(w);
@@ -4151,7 +4295,7 @@ p{text-wrap:pretty}
       case 'emp': openEmp(a.dataset.emp); break;   // rodada 196 do Hub
       case 'emp-foto': openGallery(byId(id), Number(a.dataset.k) || 0); break;
       case 'emp-sam': { const it = byId(id); closeDialog(empModal, { restoreFocus: false }); Sam.open({ imovel: it }); break; }
-      case 'gallery': openGallery(byId(id)); break;
+      case 'gallery': { const it = byId(id); openGallery(it, dsIndiceGaleria(it)); break; }
       case 'fav': toggleFav(id, a); break;
       case 'share': shareImovel(byId(id)); break;
       case 'visit': abrirVisita(byId(id)); break;
