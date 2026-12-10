@@ -784,7 +784,6 @@ p{text-wrap:pretty}
 .lanc-fase.pronto::before{background:#3ddc97}
 .lanc-body{display:flex !important;flex-direction:column;gap:6px;flex:1;padding:20px 22px 22px}
 .lanc-body > span{display:block}
-.lanc-cons{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
 .lanc-nome{font-size:clamp(21px,1.9vw,24px);font-weight:700;line-height:1.15;letter-spacing:-.03em}
 .lanc-loc{font-size:14px;color:var(--g300)}
 .lanc-foot{display:flex !important;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line);position:relative;top:8px}
@@ -1392,7 +1391,7 @@ p{text-wrap:pretty}
         <div class="lanc-head" data-reveal>
           <div>
             <p class="eyebrow">Lançamentos</p>
-            <h2 class="section-title" id="lanc-title">Direto da construtora. <span>Escolha a sua unidade.</span></h2>
+            <h2 class="section-title" id="lanc-title">Novos empreendimentos. <span>Escolha a sua unidade.</span></h2>
             <p class="lanc-sub">Empreendimentos novos com as unidades disponíveis, a planta e o valor de cada uma. O Sam tira as dúvidas e agenda a sua visita.</p>
           </div>
           <p class="lanc-count" id="lanc-count" aria-live="polite"></p>
@@ -1943,7 +1942,7 @@ p{text-wrap:pretty}
       foto: P.liv3, fotos: [P.liv3, P.liv10, P.kit2, P.bed1, P.bld1] },
     { id: 'al-107', codigo: 'AL-107', titulo: 'Parque Moema', tipo: 'Apartamento', finalidade: 'venda', preco: 1890000, area: 98, quartos: 3, suites: 1, banheiros: 2, vagas: 2,
       bairro: 'Moema', cidade: 'São Paulo', destaque: false, imobiliaria: 'Equipe AI Logic Hub',
-      descricao: 'Lançamento a três quadras do Parque Ibirapuera, com plantas de 98 m² e três dormitórios. Tabela de pré-lançamento com condições direto da construtora.',
+      descricao: 'Lançamento a três quadras do Parque Ibirapuera, com plantas de 98 m² e três dormitórios. Tabela de pré-lançamento com condições especiais de lançamento.',
       foto: P.bld1, fotos: [P.bld1, P.int1, P.liv8, P.bed2] },
     { id: 'al-108', codigo: 'AL-108', titulo: 'Loft Oscar Freire', tipo: 'Loft', finalidade: 'locacao', preco: 9800, area: 85, quartos: 1, suites: 1, banheiros: 2, vagas: 1,
       bairro: 'Jardins', cidade: 'São Paulo', destaque: false, imobiliaria: 'Equipe AI Logic Hub',
@@ -2042,7 +2041,7 @@ p{text-wrap:pretty}
     const l = r && r.lancamento;
     if (!l || typeof l !== 'object' || !l.empreendimento) return null;
     const t = (v, n) => String(v || '').trim().slice(0, n);
-    return { emp: t(l.empreendimento, 120), construtora: t(l.construtora, 120), entrega: t(l.entrega, 60), fase: t(l.fase, 40), ano: Number(l.ano_entrega) || null, unidade: t(l.unidade, 30), bloco: t(l.bloco, 40) };
+    return { emp: t(l.empreendimento, 120), entrega: t(l.entrega, 60), fase: t(l.fase, 40), ano: Number(l.ano_entrega) || null, unidade: t(l.unidade, 30), bloco: t(l.bloco, 40) };
   }
   function normalize(raw) {
     const arr = Array.isArray(raw) ? raw : (raw && (raw.rows || raw.imoveis || raw.data || raw.items)) || [];   // o Hub responde { rows: [...] }
@@ -2065,7 +2064,7 @@ p{text-wrap:pretty}
           ? { visita: r.locacao_online.exige_visita === true, garantias: Array.isArray(r.locacao_online.garantias) ? r.locacao_online.garantias.map(String).filter(Boolean).slice(0, 10) : [] } : null,
         // exigencias da locacao (rodada 157 do Hub, item 2): o texto vem do Hub, uma fonte so para site, proposta e contrato
         exig: exigDe(r),
-        // lancamento de construtora (rodada 196 do Hub): empreendimento, construtora, entrega, fase, unidade e torre
+        // lancamento de construtora (rodada 196 do Hub): empreendimento, entrega, fase, unidade e torre (rodada 210: o nome da construtora nao aparece no site)
         lanc: lancDe(r),
         ambientes: Array.isArray(r.fotos_ambiente) ? r.fotos_ambiente.map(x => String(x || '')) : [],
         match: r.match === undefined || r.match === null || r.match === '' ? undefined : Number(r.match)
@@ -3756,7 +3755,7 @@ p{text-wrap:pretty}
     $('#lanc-count').textContent = `${plural(es.length, 'empreendimento', 'empreendimentos')} · ${plural(nu, 'unidade disponível', 'unidades disponíveis')}`;
     $('#lanc-grid').innerHTML = es.map(e => `<button class="lanc-card" type="button" data-action="emp" data-emp="${esc(e.key)}" aria-label="Ver as unidades do ${esc(e.nome)}">
         <span class="lanc-media media">${e.capa ? `<img src="${esc(sized(e.capa, 900))}" alt="" width="900" height="675" loading="lazy" decoding="async">` : ''}${e.fase ? `<span class="lanc-fase${/pronto/i.test(e.fase) ? ' pronto' : ''}">${esc(e.fase)}</span>` : ''}</span>
-        <span class="lanc-body">${e.lanc.construtora ? `<span class="lanc-cons">${esc(e.lanc.construtora)}</span>` : ''}<span class="lanc-nome">${esc(e.nome)}</span><span class="lanc-loc">${esc([e.bairro, e.cidade].filter(Boolean).join(', '))}</span>
+        <span class="lanc-body"><span class="lanc-nome">${esc(e.nome)}</span><span class="lanc-loc">${esc([e.bairro, e.cidade].filter(Boolean).join(', '))}</span>
           <span class="lanc-foot"><span class="lanc-preco">${e.minimo ? `<small>A partir de</small><b>${esc(BRL.format(e.minimo))}</b>` : '<b>Sob consulta</b>'}</span><span class="lanc-un">${esc(plural(e.unidades.length, 'unidade disponível', 'unidades disponíveis'))}</span></span>
         </span></button>`).join('');
   }
@@ -3783,7 +3782,7 @@ p{text-wrap:pretty}
         ${fotos.length ? `<button class="photos-btn" type="button" data-action="gallery" data-id="${esc(u0.id)}">${ico('photos')} Ver fotos · ${fotos.length}</button>` : ''}
       </div>
       <div class="emp-body">
-        <p class="eyebrow">Lançamento${e.lanc.construtora ? ` · ${esc(e.lanc.construtora)}` : ''}</p>
+        <p class="eyebrow">Lançamento</p>
         <h2 id="emp-title">${esc(e.nome)}</h2>
         <p class="detail-loc">${esc([e.bairro, e.cidade].filter(Boolean).join(', '))}</p>
         <ul class="detail-chips">${chips.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
