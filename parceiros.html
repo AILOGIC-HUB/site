@@ -150,18 +150,29 @@ p{text-wrap:pretty}
 @media (max-width:980px){.passos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.passos{grid-template-columns:1fr}}
 
-/* planos */
-.planos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:960px;margin:0 auto}
-.plano{padding:32px 30px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
-.plano.destaque{background:linear-gradient(160deg,#0e2c52 0%,#0b1d36 60%,var(--surface) 100%);border-color:rgba(76,198,255,.35)}
-.plano-tag{display:inline-block;padding:5px 11px;border-radius:999px;background:rgba(76,198,255,.14);color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+/* planos (rodada 213: preco e assinatura; os mesmos valores e limites do Hub, api/_planos.js e /planos) */
+.planos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:960px;margin:0 auto;align-items:stretch}
+.plano{display:flex;flex-direction:column;padding:32px 30px 30px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.plano.destaque{background:linear-gradient(160deg,#0e2c52 0%,#0b1d36 60%,var(--surface) 100%);border-color:rgba(76,198,255,.35);box-shadow:0 0 0 1px rgba(76,198,255,.12),0 30px 70px -40px rgba(15,139,255,.55)}
+.plano-tag{align-self:flex-start;display:inline-block;padding:5px 11px;border-radius:999px;background:rgba(76,198,255,.14);color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .plano h3{margin:16px 0 0;font-size:26px;font-weight:700;letter-spacing:-.035em}
-.plano p{margin:10px 0 0;color:var(--g300)}
-.plano ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.plano p{margin:8px 0 0;color:var(--g300)}
+.plano-preco{display:flex;align-items:baseline;gap:6px;margin:24px 0 0;padding-top:22px;border-top:1px solid var(--line)}
+.plano.destaque .plano-preco{border-top-color:rgba(255,255,255,.12)}
+.plano-preco b{font-size:clamp(40px,4.4vw,52px);font-weight:800;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.plano-preco span{font-size:15px;color:var(--g300)}
+.plano .plano-inclui{margin:24px 0 0;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--g400)}
+.plano ul{flex:1 0 auto;margin:14px 0 0;padding:0;list-style:none;display:grid;align-content:start;gap:10px}
 .plano li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:15px;color:var(--g200)}
 .plano li .i{width:18px;height:18px;margin-top:3px;color:var(--cyan)}
-.planos-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:36px}
-@media (max-width:760px){.planos{grid-template-columns:1fr}}
+.plano li sup{font-size:11px;color:var(--g400)}
+.plano .btn{margin-top:30px;width:100%}
+.planos-rodape{max-width:760px;margin:28px auto 0;text-align:center;font-size:13px;line-height:1.6;color:var(--g400)}
+.planos-rodape a{color:var(--g200);font-weight:600;text-underline-offset:3px}
+.planos-rodape a:hover{color:#fff}
+@media (max-width:760px){.planos{grid-template-columns:1fr;gap:24px}.plano{padding:28px 22px 24px}}
+/* computador: as partes dos dois cartoes (preco, lista e botao) ficam na mesma altura, mesmo com textos de tamanhos diferentes */
+@media (min-width:761px){@supports (grid-template-rows:subgrid){.planos{row-gap:0}.plano{display:grid;grid-row:span 7;grid-template-rows:subgrid;align-content:start}.plano-tag{justify-self:start}}}
 
 /* divisao das comissoes (rodada 212): percentuais da regra aprovada no Hub, lidos ao abrir a pagina */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -391,31 +402,44 @@ p{text-wrap:pretty}
         <h2 class="section-title" id="planos-title">Dois planos, a mesma curadoria.</h2>
         <p class="section-sub">O Sam, o nosso assistente, atende e qualifica os clientes nos dois planos. O que muda são os limites e os recursos.</p>
       </div>
-      <div class="planos">
-        <article class="plano">
+      <div class="planos" data-planos>
+        <article class="plano" data-plano="plano1">
           <span class="plano-tag">Plano 1</span>
-          <h3>Parceria, sem mensalidade</h3>
+          <h3>Sucesso compartilhado</h3>
           <p>Para começar a trabalhar com o Hub.</p>
+          <div class="plano-preco"><b>R$ 0</b><span>/mês</span></div>
+          <p class="plano-inclui">Inclui</p>
           <ul>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>2 usuários: o gestor e mais uma pessoa</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Até 50 imóveis ativos</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>3 assinaturas digitais por mês</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>CRM, funil, agenda e propostas</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Compra, venda e locação</span></li>
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Imóveis na vitrine do site</span></li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Leads, funil, agenda e propostas</span></li>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Assinaturas digitais incluídas</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Relatórios básicos</span></li>
           </ul>
+          <a class="btn btn-ghost" href="https://www.ailogichuboficial.com/cadastro?plano=plano1" target="_blank" rel="noopener">Começar sem mensalidade <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </article>
-        <article class="plano destaque">
+        <article class="plano destaque" data-plano="plano2">
           <span class="plano-tag">Plano 2 · o mais completo</span>
           <h3>Operação profissional</h3>
           <p>Para equipes que querem escala.</p>
+          <div class="plano-preco"><b>R$ 590</b><span>/mês</span></div>
+          <p class="plano-inclui">Tudo do Plano 1, e mais</p>
           <ul>
-            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Mais usuários, imóveis e assinaturas digitais</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Até 3 usuários</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Até 100 imóveis ativos</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>10 assinaturas digitais por mês</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Até 12 imóveis em portais externos<sup>*</sup></span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Até 2 imóveis por mês nas redes do Hub</span></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>1 campanha por mês para a base do Hub</span></li>
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>O anúncio do imóvel escrito pela inteligência artificial</span></li>
             <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Relatórios completos e suporte prioritário</span></li>
           </ul>
+          <a class="btn btn-light" href="https://www.ailogichuboficial.com/cadastro?plano=plano2" target="_blank" rel="noopener">Assinar o Plano 2 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </article>
       </div>
-      <div class="planos-acts">
-        <a class="btn btn-light" href="https://www.ailogichuboficial.com/planos" target="_blank" rel="noopener">Ver os planos em detalhe <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
+      <p class="planos-rodape">O cadastro abre no Hub, em uma nova aba, com o plano já escolhido. O Plano 2 é liberado pela diretoria do Hub depois da conferência do cadastro. Dá para mudar de plano a qualquer momento, sem perder cadastros, histórico nem negócios em andamento. <a href="https://www.ailogichuboficial.com/planos" target="_blank" rel="noopener">Comparar os planos em detalhe</a><br><sup>*</sup> Posições nos portais parametrizáveis, com ativação definitiva após o fechamento comercial com os portais.</p>
     </div>
   </section>
 
@@ -474,7 +498,7 @@ p{text-wrap:pretty}
       <div class="faq">
         <details>
           <summary>Quanto custa para participar?<svg class="i" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
-          <p>O Plano 1 é de parceria e não tem mensalidade. O Plano 2 tem mensalidade e libera mais usuários, imóveis e assinaturas digitais. Os valores e limites de cada um estão na <a href="https://www.ailogichuboficial.com/planos" target="_blank" rel="noopener">página de planos</a>.</p>
+          <p>O Plano 1 é de parceria e não tem mensalidade. O Plano 2 custa R$ 590 por mês e libera mais usuários, imóveis e assinaturas digitais. Os dois estão na <a href="#planos">seção Planos</a>, e a comparação completa fica na <a href="https://www.ailogichuboficial.com/planos" target="_blank" rel="noopener">página de planos</a>.</p>
         </details>
         <details>
           <summary>Como funciona a comissão?<svg class="i" aria-hidden="true"><use href="#i-chev-d"/></svg></summary>
