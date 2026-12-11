@@ -150,3 +150,16 @@ O botão **Compartilhar** gera `https://<site>/imovel/<id>`. As redes não rodam
 - Sem imóvel publicado, aparecem os exemplos, marcados como **ilustrativos**: sem preço, sem código, sem Salvar/Compartilhar e sem "Agendar visita"/"Fazer proposta". O único caminho é "Ver os disponíveis com o Sam". Exemplo não vira destaque no banner.
 - Link de um imóvel que saiu do ar (`/?imovel=<id>`) mostra o aviso "Este imóvel não está mais disponível".
 - Os botões claros do banner dizem o que fazem ("Ver imóveis", "Ver como funciona", "Anunciar meu imóvel"). O link "Termos de uso" saiu do rodapé até existir o texto aprovado pelo jurídico.
+
+## LP "Seja parceiro" (11/12/2026)
+
+- **Endereço:** `/seja-parceiro` (arquivo `seja-parceiro.html`; a rota está no `vercel.json` e a página, no `sitemap.xml`). A área de parceiros (`/parceiros`) continua igual.
+- **Origem:** o HTML "AiLogic Hub Parceiros v3", publicado com o mesmo visual e os mesmos textos: rede de parceiros, estrutura do Hub, proteção da captação, os 9 cenários de divisão da corretagem, a calculadora e as dúvidas.
+- **O que mudou na publicação:**
+  - as imagens saíram de dentro do HTML (1,2 MB) e ficam em `assets/seja-parceiro/` (`hero.webp`, `predio.webp`, `painel.webp`, `fecho.webp`); o logo e o avatar do Sam são os de `assets/`;
+  - a fonte Inter passa a ser carregada (Google Fonts), como no restante do site;
+  - prévia do link própria: `assets/og-seja-parceiro.jpg` (1200×630), com endereço canônico e `og:*`;
+  - o botão "Acessar o AiLogic Hub" virou dois, que abrem o cadastro do Hub já no perfil: **Cadastrar como corretor** (`/cadastro?perfil=corretor`) e **Cadastrar imobiliária** (`/cadastro?perfil=imobiliaria`). Quem chega pelos botões "Quero ser corretor parceiro" ou "Quero conectar minha imobiliária" vê o perfil escolhido em destaque;
+  - rodapé com o CNPJ e os links para o site e para a Política de Privacidade.
+- **Cenários e percentuais:** ficam na lista `scenarios`, no `<script>` do fim da página; a tabela e a calculadora leem a mesma lista.
+- A página não tem formulário nem cookies; não carrega o GA4 nem o Pixel.

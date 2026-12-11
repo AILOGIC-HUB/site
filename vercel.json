@@ -46,6 +46,10 @@
       "destination": "/parceiros.html"
     },
     {
+      "source": "/seja-parceiro",
+      "destination": "/seja-parceiro.html"
+    },
+    {
       "source": "/regiao/:slug/foto.jpg",
       "destination": "/api/regiao?slug=:slug&foto=1"
     },
