@@ -163,6 +163,45 @@ p{text-wrap:pretty}
 .planos-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:36px}
 @media (max-width:760px){.planos{grid-template-columns:1fr}}
 
+/* divisao das comissoes (rodada 212): percentuais da regra aprovada no Hub, lidos ao abrir a pagina */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.com-card{max-width:1080px;margin:0 auto;border-radius:16px;background:#fff;border:1px solid var(--line-light);box-shadow:0 24px 50px -36px rgba(7,17,31,.4);overflow:hidden}
+.com-tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.com-tab th{padding:18px 16px;background:#eef2f6;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--g600);text-align:center;white-space:nowrap}
+.com-tab th:first-child{text-align:left;padding-left:28px}
+.com-tab th.com-hub{color:var(--blue-deep)}
+.com-tab td{padding:15px 16px;border-top:1px solid #e6ebf0;vertical-align:middle;text-align:center;font-size:20px;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.com-tab td.com-cen{text-align:left;padding-left:28px;font-size:16px;font-weight:500;letter-spacing:0;color:#25303f;white-space:normal}
+.com-cen-in{display:flex;align-items:baseline;gap:14px}
+.com-n{flex:none;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--blue-deep)}
+.com-vazio{color:#b4bfcb;font-weight:400}
+.com-pill{display:inline-block;min-width:72px;padding:6px 12px;border-radius:8px;background:#e8f2ff;color:var(--blue-deep)}
+.com-tab tbody tr{transition:background-color .2s}
+.com-tab tbody tr:hover{background:#f8fafc}
+.com-rodape{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;max-width:1080px;margin:32px auto 0}
+.com-ind{display:flex;align-items:baseline;gap:14px;margin:0;font-size:16px;color:#25303f}
+.com-ind b{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--blue-deep);font-variant-numeric:tabular-nums}
+.com-notas{margin:12px 0 0;max-width:660px;font-size:14px;color:var(--g600)}
+.com-total{margin:0;font-size:14px;font-weight:600;color:var(--g600);white-space:nowrap}
+@media (max-width:760px){
+  .com-card{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+  .com-tab,.com-tab tbody,.com-tab tr,.com-tab td{display:block}
+  .com-tab thead{display:none}
+  .com-tab tbody{display:grid;gap:12px}
+  .com-tab tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 16px 14px;border-radius:14px;background:#fff;border:1px solid var(--line-light);box-shadow:0 18px 40px -34px rgba(7,17,31,.45)}
+  .com-tab tbody tr:hover{background:#fff}
+  .com-tab td{padding:12px 0 0;border:0;font-size:18px}
+  .com-tab td.com-cen{grid-column:1/-1;padding:0 0 12px;border-bottom:1px solid #e6ebf0;font-size:15px}
+  .com-cen-in{gap:12px}
+  .com-tab td[data-rot]::before{content:attr(data-rot);display:block;margin-bottom:6px;font-size:12px;font-weight:600;letter-spacing:0;color:var(--g600)}
+  .com-tab td.com-h::before{color:var(--blue-deep)}
+  .com-pill{min-width:0;padding:3px 9px}
+  .com-rodape{display:block}
+  .com-ind{display:block}
+  .com-ind b{display:block;margin-bottom:8px}
+  .com-total{margin-top:14px;white-space:normal}
+}
+
 /* jornada (video completo) */
 .jornada .video-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
 .jornada .video-txt{order:-1}
@@ -380,6 +419,30 @@ p{text-wrap:pretty}
     </div>
   </section>
 
+  <section class="section section-light" id="comissoes" aria-labelledby="comissoes-title" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Comissão</p>
+        <h2 class="section-title" id="comissoes-title">Divisão das comissões.</h2>
+        <p class="section-sub">A parte de cada parceiro na comissão recebida, conforme a sua atuação no negócio.</p>
+      </div>
+      <div class="com-card">
+        <table class="com-tab">
+          <caption class="sr-only">Divisão das comissões por cenário de participação</caption>
+          <thead><tr><th scope="col">Cenário de participação</th><th scope="col">Parceiro A</th><th scope="col">Parceiro B</th><th scope="col">Parceiro C</th><th scope="col" class="com-hub">Hub</th></tr></thead>
+          <tbody id="com-linhas"></tbody>
+        </table>
+      </div>
+      <div class="com-rodape">
+        <div>
+          <p class="com-ind" id="com-ind" hidden><b id="com-ind-pct"></b><span>para quem indica o cliente, nos cenários previstos.</span></p>
+          <p class="com-notas" id="com-notas">Lançamentos de incorporadoras seguem regras próprias de comissionamento.</p>
+        </div>
+        <p class="com-total">100% distribuídos em cada cenário</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section jornada" id="jornada" aria-labelledby="jornada-title">
     <div class="wrap">
       <div class="video-grid">
@@ -476,6 +539,61 @@ p{text-wrap:pretty}
   </div>
 </footer>
 
+<script>
+// divisao das comissoes (rodada 212): so a regra APROVADA pela diretoria no Hub. Sem regra aprovada, ou se o Hub
+// nao responder, a secao continua escondida (nunca mostra numero que o Hub nao aplica).
+(function () {
+  var sec = document.getElementById('comissoes'), corpo = document.getElementById('com-linhas');
+  if (!sec || !corpo || !window.fetch) return;
+  var HUB = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'https://www.ailogichuboficial.com';
+  var ROT = { a: 'Parceiro A', b: 'Parceiro B', c: 'Parceiro C', hub: 'Hub' };
+  function num(v) { return v === null || v === undefined || v === '' ? null : Number(v); }
+  function pct(v) { return (Math.round(v * 100) / 100).toLocaleString('pt-BR') + '%'; }
+  function data(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+  fetch(HUB + '/api/proposta?action=comissao_site', { headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      clearTimeout(t);
+      var g = j && j.regra, l = g && Array.isArray(g.cenarios) ? g.cenarios : [];
+      if (!l.length) return;
+      // conferencia: cada cenario fecha 100%; se algum nao fechar, nada aparece
+      for (var i = 0; i < l.length; i++) {
+        var soma = 0;
+        ['a', 'b', 'c', 'hub'].forEach(function (k) { var v = num(l[i][k]); if (v !== null && isFinite(v)) soma += v; });
+        if (Math.abs(soma - 100) > 0.01 || !l[i].texto) return;
+      }
+      var frag = document.createDocumentFragment();
+      l.forEach(function (c, i) {
+        var tr = el('tr'), td = el('td', 'com-cen'), dv = el('div', 'com-cen-in');
+        dv.appendChild(el('span', 'com-n', (i < 9 ? '0' : '') + (i + 1)));
+        dv.appendChild(el('span', null, c.texto));
+        td.appendChild(dv); tr.appendChild(td);
+        ['a', 'b', 'c', 'hub'].forEach(function (k) {
+          var v = num(c[k]), cel = el('td', k === 'hub' ? 'com-h' : null);
+          cel.setAttribute('data-rot', ROT[k]);
+          if (v === null) { var d = el('span', 'com-vazio', '–'); d.setAttribute('aria-hidden', 'true'); cel.appendChild(d); cel.appendChild(el('span', 'sr-only', 'sem participação')); }
+          else if (k === 'hub') cel.appendChild(el('span', 'com-pill', pct(v)));
+          else cel.textContent = pct(v);
+          tr.appendChild(cel);
+        });
+        frag.appendChild(tr);
+      });
+      corpo.textContent = '';
+      corpo.appendChild(frag);
+      var ind = num(g.indicacao);
+      if (ind !== null && isFinite(ind) && ind > 0) { document.getElementById('com-ind-pct').textContent = pct(ind); document.getElementById('com-ind').hidden = false; }
+      var dt = data(g.aprovada_em);
+      document.getElementById('com-notas').textContent = 'Lançamentos de incorporadoras seguem regras próprias de comissionamento. '
+        + (dt ? 'Regra aprovada pela diretoria do Hub, em vigor desde ' + dt + '. ' : 'Regra aprovada pela diretoria do Hub. ')
+        + 'Em cada negócio, a divisão é confirmada no Termo de Participação, aceito por todos os participantes no Hub.';
+      sec.hidden = false;
+    })
+    .catch(function () { clearTimeout(t); });
+})();
+</script>
 <script>
 // capa propria sobre o video: um toque esconde a capa e comeca a tocar (o video so baixa quando alguem quer assistir)
 document.querySelectorAll('[data-player]').forEach(function (p) {
