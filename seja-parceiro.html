@@ -270,12 +270,117 @@ to{opacity:1;transform:translateY(0)}
 @media(max-width:600px){
 #participar .actions .btn{flex:1 1 100%}
 }
+
+/* Movimento. As classes e os atributos daqui são postos por assets/seja-parceiro/seja-parceiro.js
+   (fonte: src/seja-parceiro.ts). Sem o script, nada fica escondido. */
+.progress{position:fixed;inset:0 0 auto 0;height:2px;z-index:60;background:linear-gradient(90deg,var(--blue),var(--cyan));transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.nav{transition:background .3s,box-shadow .3s}
+.nav.scrolled{background:rgba(7,14,25,.985);box-shadow:0 14px 34px -22px #000}
+.navlinks a{position:relative;transition:color .2s}
+.navlinks a:after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:1px;background:var(--cyan);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.navlinks a:hover:after,.navlinks a.active:after{transform:scaleX(1)}
+.navlinks a.active{color:var(--white)}
+@keyframes desce{from{opacity:0;transform:translateY(-10px)}
+}
+@media(max-width:900px){
+.navlinks.open{animation:desce .3s cubic-bezier(.2,.7,.2,1) both}
+}
+
+/* topo: o texto entra em sequência e a foto acompanha a rolagem */
+.hero .reveal{animation:none}
+.hero .wrap>*{animation:enter .9s cubic-bezier(.2,.7,.2,1) both}
+.hero .wrap>:nth-child(2){animation-delay:.12s}
+.hero .wrap>:nth-child(3){animation-delay:.28s}
+.hero .wrap>:nth-child(4){animation-delay:.4s}
+.hero .wrap>:nth-child(5){animation-delay:.52s}
+.hero .wrap>:nth-child(6){animation-delay:.62s}
+.hero-label{animation:enter 1s 1.1s both}
+.hero:before{top:-80px}
+@keyframes drift{from{transform:translate3d(0,var(--py,0px),0) scale(1)}
+to{transform:translate3d(0,var(--py,0px),0) scale(1.045)}
+}
+.hero .accent{background:linear-gradient(100deg,var(--cyan) 42%,#e9fbff 50%,var(--cyan) 58%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:brilho 2.2s 1s cubic-bezier(.4,0,.2,1) both}
+@keyframes brilho{from{background-position:100% 0}
+to{background-position:0 0}
+}
+.final-cta{overflow:hidden}
+.final-cta:before{animation:drift 24s alternate infinite ease-in-out}
+
+/* blocos que entram ao rolar */
+[data-rv]{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--rd,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--rd,0ms)}
+[data-rv].visto{opacity:1;transform:none}
+.eyebrow:before{transform-origin:0 50%;transition:transform .8s cubic-bezier(.2,.7,.2,1) .3s}
+.eyebrow[data-rv]:not(.visto):before{transform:scaleX(0)}
+.photo[data-rv]:not(.samphoto) img{clip-path:inset(0 0 100% 0);transform:scale(1.12);transition:clip-path 1.1s cubic-bezier(.65,0,.2,1) var(--rd,0ms),transform 1.6s cubic-bezier(.2,.7,.2,1) var(--rd,0ms)}
+.photo[data-rv].visto:not(.samphoto) img{clip-path:inset(0);transform:none}
+.dashboard[data-rv]{transform:perspective(1400px) rotateX(9deg) translateY(36px) scale(.96);transform-origin:50% 100%;transition-duration:1.1s}
+.dashboard[data-rv].visto{transform:none}
+
+/* cartões, botões e linhas */
+.tile,.role-card{transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .4s}
+.role-card{position:relative}
+.step{position:relative;transition:background .3s}
+.step:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,var(--cyan),#53d5ff00 55%);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1) .25s}
+.step.visto:after{transform:scaleX(1)}
+.step b{display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.matrix-row{transition:border-color .3s,background .3s}
+.btn .seta{display:inline-block;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.btn .seta.colada{margin-left:-8px}
+.btn:hover .seta{transform:translate(3px,-3px)}
+.btn:hover .seta.baixo{transform:translateY(3px)}
+.btn:not(.ghost):hover{box-shadow:0 12px 30px -12px #53d5ff8c}
+.btn:active{transform:scale(.98)}
+input,select{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #53d5ff22}
+@media(hover:hover){
+.tile:hover,.role-card:hover{transform:translateY(-4px);border-color:#3f7396;box-shadow:0 22px 44px -28px #000}
+.tile:after,.role-card:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),#53d5ff14,transparent 62%);opacity:0;transition:opacity .4s}
+.tile:hover:after,.role-card:hover:after{opacity:1}
+.step:hover{background:#ffffff06}
+.step:hover b{transform:translateX(6px)}
+.matrix-row:hover{border-color:#35546e;background:#101f31}
+}
+
+/* comissões: barras que crescem e números que contam */
+.matrix-num{color:var(--cyan);font-size:11px;font-weight:700}
+.matrix-body.anima .bar span{transform:scaleX(0);transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.matrix-body.anima .matrix-row.cheio .bar span{transform:none}
+.big-number,.example b,.stat b,.calc-out b{font-variant-numeric:tabular-nums}
+.calc-out{animation:enter .5s cubic-bezier(.2,.7,.2,1) both}
+
+/* conversa de exemplo com o Sam */
+.chat.cena{position:relative}
+.chat.cena .bubble{opacity:0;transform:translateY(10px) scale(.97);transform-origin:0 100%;transition:opacity .45s,transform .45s cubic-bezier(.2,.7,.2,1)}
+.chat.cena .bubble.me{transform-origin:100% 100%}
+.chat.cena .bubble.fala{opacity:1;transform:none}
+.typing{position:absolute;display:flex;gap:5px;padding:15px 16px;border-radius:8px;background:#1d334a;animation:enter .3s both}
+.typing i{width:6px;height:6px;border-radius:50%;background:#90c6e8;animation:pulsa 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes pulsa{0%,60%,100%{opacity:.3;transform:none}
+30%{opacity:1;transform:translateY(-3px)}
+}
+.samphoto img{animation:flutua 7s ease-in-out infinite}
+@keyframes flutua{0%,100%{transform:translateY(0);box-shadow:0 0 70px #38b4ff38}
+50%{transform:translateY(-9px);box-shadow:0 0 95px #38b4ff5c}
+}
+
+/* perguntas e cenários: abrem deslizando */
+.faq summary{transition:color .2s}
+.faq summary:hover{color:var(--cyan)}
+.faq summary:after,.matrix summary:after{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.faq details[open] summary:after,.matrix[open] summary:after{transform:rotate(180deg)}
+.faq details.fechando summary:after,.matrix.fechando summary:after{content:'+';transform:none}
+
+/* botão fixo do celular: aparece depois do topo e some perto dos botões de cadastro */
+.float.movel{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.float.movel:not(.on){transform:translateY(110%)}
 </style></head>
 <body>
 <div class="top">Uma nova forma de fazer negócios imobiliários</div>
 <header class="nav">
 <div class="wrap"><a href="#inicio" aria-label="AiLogic Hub início"><img class="logo" src="assets/logo-horizontal.png" width="900" height="278" alt="AiLogic Hub — Inteligência que conecta"></a>
-<nav id="navlinks" class="navlinks" aria-label="Menu principal"><a href="#sobre">O Hub</a><a href="#parceiros">Para quem</a><a href="#jornada">Como funciona</a><a href="#estrutura">Estrutura</a><a href="#comissoes">Comissões</a><a href="#duvidas">Dúvidas</a>
+<nav id="navlinks" class="navlinks" aria-label="Menu principal"><a href="#sobre">O Hub</a><a href="#parceiros">Para quem</a><a href="#estrutura">Estrutura</a><a href="#jornada">Como funciona</a><a href="#comissoes">Comissões</a><a href="#duvidas">Dúvidas</a>
 </nav><a class="btn" href="#participar">Seja parceiro <span>↗</span></a><button class="menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navlinks">☰</button></div>
 </header>
 <main id="inicio">
@@ -587,9 +692,6 @@ to{opacity:1;transform:translateY(0)}
 </footer>
 <div class="float"><a class="btn" href="#participar">Seja parceiro do Hub ↗</a></div>
 
-<script>
-const scenarios=[['A capta o imóvel; B apresenta o cliente e atende',[['A',40],['B',40],['Hub',20]]],['Um parceiro capta o imóvel, apresenta o cliente e atende',[['Parceiro',80],['Hub',20]]],['A capta o imóvel e atende; Hub apresenta o cliente',[['A',50],['Hub',50]]],['A capta o imóvel; Hub apresenta o cliente; B atende',[['A',50],['B',25],['Hub',25]]],['A capta o imóvel e apresenta o cliente; B apenas atende',[['A',60],['B',20],['Hub',20]]],['A capta o imóvel; B indica o cliente; C atende',[['A',50],['B',10],['C',20],['Hub',20]]],['Hub capta o imóvel e apresenta o cliente; A atende',[['Hub',75],['A',25]]],['Hub capta o imóvel; A apresenta o cliente e atende',[['Hub',50],['A',50]]],['Hub capta o imóvel; A indica o cliente; B atende',[['Hub',65],['A',10],['B',25]]]];
-const colors={A:'#53d5ff',B:'#258cf1',C:'#81a8e8',Parceiro:'#53d5ff',Hub:'#52647b'};const matrix=document.getElementById('matrix'),select=document.getElementById('scenario');scenarios.forEach(([name,parts],i)=>{let row=document.createElement('div');row.className='matrix-row';row.innerHTML=`<p><span style="color:#53d5ff;font-size:11px;font-weight:700">${String(i+1).padStart(2,'0')} / </span>${name}</p><div><div class="bar">${parts.map(([n,v])=>`<span style="width:${v}%;background:${colors[n]}"></span>`).join('')}</div><div class="legend">${parts.map(([n,v])=>`<span><i style="background:${colors[n]}"></i>${n} ${v}%</span>`).join('')}</div></div>`;matrix.append(row);select.add(new Option(`${i+1}. ${name}`,i));});let value=document.getElementById('commission');function update(){let amount=Math.max(0,Number(value.value)||0);document.getElementById('result').innerHTML=scenarios[Number(select.value)][1].map(([n,v])=>`<div class="calc-out"><span>${n} · ${v}%</span><b>${(amount*v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</b></div>`).join('')}value.addEventListener('input',update);select.addEventListener('change',update);update();const menu=document.querySelector('.menu'),links=document.getElementById('navlinks');menu.onclick=()=>{let open=links.classList.toggle('open');menu.setAttribute('aria-expanded',open);menu.textContent=open?'×':'☰'};links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.querySelectorAll('[data-profile]').forEach(a=>a.addEventListener('click',()=>{const perfil=a.dataset.profile;document.querySelectorAll('[data-cadastro]').forEach(b=>b.classList.toggle('ghost',b.dataset.cadastro!==perfil));document.getElementById('profile-text').textContent=`Perfil escolhido: ${perfil}. O cadastro abre no Hub, em uma nova aba.`}));document.getElementById('share').onclick=async()=>{let msg=document.getElementById('share-status');if(!/^https?:/.test(location.protocol)){msg.textContent='Publique a página em um endereço web para compartilhar o link.';return}try{if(navigator.share){await navigator.share({title:document.title,url:location.href});msg.textContent=''}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);msg.textContent='Link copiado.'}else{msg.textContent='Copie o endereço da página na barra do navegador.'}}catch(e){msg.textContent='Copie o endereço da página na barra do navegador.'}};
-</script>
+<script src="assets/seja-parceiro/seja-parceiro.js" defer></script>
 </body>
 </html>

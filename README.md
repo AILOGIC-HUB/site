@@ -161,5 +161,15 @@ O botão **Compartilhar** gera `https://<site>/imovel/<id>`. As redes não rodam
   - prévia do link própria: `assets/og-seja-parceiro.jpg` (1200×630), com endereço canônico e `og:*`;
   - o botão "Acessar o AiLogic Hub" virou dois, que abrem o cadastro do Hub já no perfil: **Cadastrar como corretor** (`/cadastro?perfil=corretor`) e **Cadastrar imobiliária** (`/cadastro?perfil=imobiliaria`). Quem chega pelos botões "Quero ser corretor parceiro" ou "Quero conectar minha imobiliária" vê o perfil escolhido em destaque;
   - rodapé com o CNPJ e os links para o site e para a Política de Privacidade.
-- **Cenários e percentuais:** ficam na lista `scenarios`, no `<script>` do fim da página; a tabela e a calculadora leem a mesma lista.
+- **Cenários e percentuais:** ficam na lista `CENARIOS`, em `src/seja-parceiro.ts`; a tabela e a calculadora leem a mesma lista.
+- **Script da página (TypeScript):** a fonte é `src/seja-parceiro.ts` (cenários, calculadora, menu, compartilhar e o movimento). O site carrega o resultado, `assets/seja-parceiro/seja-parceiro.js`, que vai junto no repositório: a Vercel não compila nada e o site continua sem build. Depois de mexer no `.ts`, rode `npm install` (uma vez) e `npm run build:seja-parceiro`, e envie os dois arquivos. Não edite o `.js` à mão.
+- **Movimento da página:**
+  - topo: o texto entra em sequência, a foto acompanha a rolagem e "na rede." recebe um brilho, uma vez;
+  - os blocos entram suavemente ao chegar na tela; a foto do prédio abre de cima para baixo e o painel se levanta;
+  - os percentuais contam do zero (80%, 40/40/20), as barras dos 9 cenários crescem e a calculadora leva os valores até o resultado;
+  - a conversa de exemplo com o Sam acontece na tela (pergunta, "digitando", resposta);
+  - perguntas e cenários abrem deslizando; cartões e botões respondem ao mouse;
+  - no topo da tela, uma linha mostra o quanto já foi lido, e o menu marca a seção atual (por isso "Estrutura" vem antes de "Como funciona", na ordem da página);
+  - no celular, o botão fixo "Seja parceiro do Hub" aparece depois do topo e some quando os botões de cadastro estão na tela.
+- **Cuidados do movimento:** quem pede menos movimento no sistema (`prefers-reduced-motion`) vê a página parada, com tudo no lugar; sem o script, nenhum texto fica escondido (só a tabela de cenários e a calculadora dependem dele, como antes).
 - A página não tem formulário nem cookies; não carrega o GA4 nem o Pixel.

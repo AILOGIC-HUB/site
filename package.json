@@ -1,11 +1,17 @@
 {
   "name": "ailogichub-site",
   "private": true,
-  "description": "Landing page do AI Logic Hub. O site é estático (index.html); as dependências servem só às funções de prévia em api/.",
+  "description": "Landing page do AI Logic Hub. O site é estático (index.html); as dependências servem só às funções de prévia em api/. O TypeScript (dev) só gera o script da página /seja-parceiro.",
   "type": "module",
+  "scripts": {
+    "build:seja-parceiro": "tsc -p src"
+  },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
     "jpeg-js": "0.4.4",
     "satori": "0.26.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
   }
 }
