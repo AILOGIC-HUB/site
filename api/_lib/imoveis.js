@@ -87,7 +87,9 @@ export async function findImovel(id, origin) {
   if (!id) return null;
   const hub = await vitrineHub(origin);
   if (hub.length) {
-    const item = hub.find(i => i.id === id);
+    // rodada 211 do Hub: o link tambem aceita o codigo do anuncio (/imovel/CS0005-V), que e o que o Sam manda
+    const cod = String(id).toUpperCase();
+    const item = hub.find(i => i.id === id) || hub.find(i => String(i.codigo || '').toUpperCase() === cod);
     return item ? { item, exemplo: false } : null;
   }
   const item = DEMO.find(i => i.id === id);

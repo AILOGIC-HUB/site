@@ -646,6 +646,11 @@ p{text-wrap:pretty}
 .msg.from-sam{align-self:flex-start;background:#172a41;border-top-left-radius:4px}
 .msg.from-user{align-self:flex-end;background:#0b63c4;border-top-right-radius:4px}
 .msg.from-user + .msg.from-user,.msg.from-sam + .msg.from-sam{margin-top:-2px}
+.msg.from-sam a{color:#7fd3ff;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.msg-cod{display:inline-block;margin:0 1px;padding:1px 7px;border:1px solid rgba(127,211,255,.35);border-radius:6px;background:rgba(127,211,255,.08);color:#bfe6ff;font:600 12.5px/1.5 inherit;letter-spacing:.02em;vertical-align:1px;cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
+.msg-cod:hover{background:rgba(127,211,255,.16);border-color:#7fd3ff}
+.msg-cod:focus-visible{outline:2px solid #7fd3ff;outline-offset:2px}
+.msg-aviso{align-self:center;max-width:90%;margin:4px 0;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.06);font-size:12.5px;line-height:1.4;color:var(--g300);text-align:center}
 .msg.typing{display:flex;gap:4px;padding:14px 14px}
 .typing span{width:7px;height:7px;border-radius:50%;background:#8fa3ba;animation:blink 1.2s infinite}
 .typing span:nth-child(2){animation-delay:.15s}
@@ -1965,7 +1970,9 @@ p{text-wrap:pretty}
     : `Olá! Quero fazer uma proposta para ${i.titulo} (cód. ${i.codigo}).`;
   const fitsFaixa = (i, f) => !f || (i.ofertas && i.ofertas.length > 1 ? i.ofertas : [i]).some(o => (f.min === undefined || o.preco >= f.min * 0.9) && (f.max === undefined || o.preco <= f.max * 1.1));
   // link antigo de uma oferta (ex.: o codigo de locacao) abre o cartao unico do imovel
-  const byId = id => IMOVEIS.find(i => String(i.id) === String(id) || (i.ofertas || []).some(o => String(o.id) === String(id)));
+  // rodada 211 do Hub: o link do imovel tambem aceita o codigo (www.ailogichub.com.br/imovel/CS0005-V), que e o que o Sam manda
+  const byCodigo = c => { const k = String(c || '').trim().toUpperCase(); return k ? IMOVEIS.find(i => String(i.codigo).toUpperCase() === k || (i.ofertas || []).some(o => String(o.codigo).toUpperCase() === k)) : undefined; };
+  const byId = id => IMOVEIS.find(i => String(i.id) === String(id) || (i.ofertas || []).some(o => String(o.id) === String(id))) || byCodigo(id);
 
   /** Categorias dos filtros, derivadas dos campos reais da vitrine (ou de `categorias`, se a API enviar). */
   function catsOf(i) {
@@ -3816,7 +3823,9 @@ p{text-wrap:pretty}
   const chipsPerfil = ['Morar', 'Investir', 'Alugar'];
 
   const Sam = {
-    isOpen: false, started: false, busy: Promise.resolve(), mode: CONFIG.online ? 'api' : 'offline',
+    // rodada 211 do Hub: online, tudo o que o Sam diz vem do servidor (prompt da tela Configurações IA), inclusive a abertura.
+    // O roteiro guiado abaixo (offline) só roda na demonstração sem servidor (arquivo aberto direto no computador).
+    isOpen: false, started: false, busy: Promise.resolve(), gen: 0, mode: CONFIG.online ? 'api' : 'offline',
     messages: [], // histórico só em memória (nada de PII no localStorage)
     s: { step: 'perfil', perfil: null, bairro: null, faixa: null, extra: null, imovel: null },
 
@@ -3824,7 +3833,7 @@ p{text-wrap:pretty}
       if (ctx.fromMenu) closeDialog($('#menu'), { restoreFocus: false });
       if (!this.started) {
         this.started = true;
-        if (!ctx.imovel && !ctx.bairro && !ctx.pergunta) this.say({ text: 'Oi! Eu sou o Sam, da AI Logic Hub.\nVocê está procurando um imóvel para morar, investir ou alugar?', chips: chipsPerfil }, 350);
+        if (!ctx.imovel && !ctx.bairro && !ctx.pergunta) this.abrir();
       }
       if (ctx.pergunta) this.user(ctx.pergunta);
       if (ctx.imovel) this.user(`Tenho uma dúvida sobre ${ctx.imovel.titulo} (cód. ${ctx.imovel.codigo}).`, { imovel: ctx.imovel });
@@ -3841,16 +3850,91 @@ p{text-wrap:pretty}
       this.messages = [];
       log.innerHTML = '<span class="day">Hoje</span>';
       this.setChips([]);
-      this.say({ text: 'Vamos do começo.\nVocê procura um imóvel para morar, investir ou alugar?', chips: chipsPerfil }, 300);
+      this.gen++;   // resposta que ainda estava a caminho nao entra na conversa nova
+      this.busy = Promise.resolve();
+      this.abrir();
+    },
+    /** Abertura: online vem do Sam (prompt configurado no Hub); na demonstração offline, a do roteiro. */
+    abrir() {
+      if (this.mode !== 'api') { this.say({ text: 'Oi! Eu sou o Sam, da AI Logic Hub.\nVocê está procurando um imóvel para morar, investir ou alugar?', chips: chipsPerfil }, 350); return; }
+      this.busy = this.busy.then(() => this.pedir(true));
+    },
+    /** Pede a próxima fala ao Sam (abertura = conversa vazia). Falhou: avisa e oferece tentar de novo, sem inventar resposta. */
+    async pedir(abertura) {
+      const gen = this.gen;
+      this.setChips([]);
+      this.typing(true);
+      try {
+        const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 25000);
+        const res = await fetch(CONFIG.samUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: abertura ? [] : this.messages.slice(-20) }), signal: ctrl.signal });
+        clearTimeout(to);
+        let data = null; try { data = await res.json(); } catch {}
+        const reply = String((data && data.reply) || '').trim();
+        if (!reply) throw new Error(String(res.status));
+        if (gen !== this.gen) return;
+        this.typing(false);
+        this.falaDoSam(reply, Array.isArray(data.sugestoes) ? data.sugestoes.map(String) : []);
+      } catch {
+        if (gen !== this.gen) return;
+        this.typing(false);
+        this.aviso('Não consegui falar com o Sam agora. Tente de novo em instantes.');
+        this.setChips([{ label: 'Tentar de novo', action: 'retry', abertura }]);
+      }
+    },
+    falaDoSam(reply, sugestoes) {
+      this.bubble(reply, 'sam');
+      this.messages.push({ role: 'assistant', content: reply });
+      // imóveis que o Sam citou pelo código viram cartões clicáveis logo abaixo da fala
+      const vistos = [];
+      reply.replace(/\[([A-Za-z]{1,5}-?\d{3,}(?:-[A-Za-z0-9]{1,3})?)\]/g, (_, c) => { const it = byCodigo(c); if (it && !vistos.includes(it)) vistos.push(it); return _; });
+      if (vistos.length) this.cards(vistos.slice(0, 3));
+      this.setChips(sugestoes);
+      requestAnimationFrame(() => this.scroll());   // os botões encurtam a conversa: rola de novo até o fim
+    },
+    aviso(text) {
+      const d = document.createElement('div'); d.className = 'msg-aviso'; d.setAttribute('role', 'status'); d.textContent = text;
+      log.appendChild(d); this.scroll();
     },
     time() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); },
     bubble(text, who) {
       const m = document.createElement('div');
       m.className = `msg from-${who}`;
-      m.textContent = text;
+      if (who === 'sam') this.comLinks(m, text); else m.textContent = text;
       const t = document.createElement('time'); t.textContent = this.time(); m.appendChild(t);
       log.appendChild(m);
       this.scroll();
+    },
+    /** Texto do Sam com os endereços clicáveis; link de imóvel do próprio site abre o imóvel aqui mesmo.
+        O código citado entre colchetes ([CS0005-V]) vira um botão discreto que abre o imóvel. */
+    comLinks(el, text) {
+      const comCodigos = trecho => trecho.split(/\[([A-Za-z]{1,5}-?\d{3,}(?:-[A-Za-z0-9]{1,3})?)\]/).forEach((t, j) => {
+        if (j % 2 === 0) { if (t) el.append(t); return; }
+        const it = byCodigo(t);
+        if (!it) { el.append(t); return; }
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'msg-cod'; b.textContent = t.toUpperCase();
+        b.setAttribute('aria-label', `Abrir o imóvel ${t.toUpperCase()}`);
+        b.addEventListener('click', e => { e.stopPropagation(); openDetail(it); });
+        el.appendChild(b);
+      });
+      String(text).split(/(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)])/).forEach((parte, k) => {
+        if (k % 2 === 0) { if (parte) comCodigos(parte); return; }
+        let u = null; try { u = new URL(parte); } catch {}
+        if (!u || !/^https?:$/.test(u.protocol)) { el.append(parte); return; }
+        const a = document.createElement('a');
+        a.href = u.href; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = parte.replace(/^https?:\/\/(www\.)?/, '');   // endereço mais curto no balão
+        const m = /^\/imovel\/([^/?#]+)\/?$/.exec(u.pathname);
+        if (m && (u.host === location.host || /(^|\.)ailogichub\.com\.br$/.test(u.host))) {
+          a.addEventListener('click', e => {
+            let id = ''; try { id = decodeURIComponent(m[1]); } catch { id = m[1]; }
+            const it = byId(id);
+            if (!it) return;   // não está na vitrine carregada: segue o link
+            e.preventDefault(); e.stopPropagation();
+            openDetail(it);
+          });
+        }
+        el.appendChild(a);
+      });
     },
     scroll() { log.scrollTo({ top: log.scrollHeight, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); },
     setChips(chips) {
@@ -3874,6 +3958,7 @@ p{text-wrap:pretty}
     chip(o) {
       if (o.action === 'all') { this.close(); setTimeout(() => $('#vitrine').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' }), 50); return; }
       if (o.action === 'restart') { this.reset(); return; }
+      if (o.action === 'retry') { this.busy = this.busy.then(() => this.pedir(!!o.abertura)); return; }
       if (o.action === 'gallery' && this.s.imovel) { openGallery(this.s.imovel); return; }
       this.user(o.label);
     },
@@ -3932,26 +4017,8 @@ p{text-wrap:pretty}
       this.busy = this.busy.then(() => this.answer(t, meta));
     },
     async answer(text, meta) {
-      if (this.mode === 'api' && !meta.imovel && !meta.bairro) {
-        this.typing(true);
-        try {
-          const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 15000);
-          const res = await fetch(CONFIG.samUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: this.messages.slice(-20) }), signal: ctrl.signal });
-          clearTimeout(to);
-          if (!res.ok) throw new Error(String(res.status));
-          const data = await res.json();
-          const reply = String(data.reply || '').trim();
-          if (!reply) throw new Error('vazio');
-          this.typing(false);
-          this.bubble(reply, 'sam');
-          this.messages.push({ role: 'assistant', content: reply });
-          this.setChips(Array.isArray(data.sugestoes) ? data.sugestoes.map(String) : []);
-          return;
-        } catch {
-          this.mode = 'offline'; // sem backend: segue no fluxo guiado
-          this.typing(false);
-        }
-      }
+      // online: tudo vai ao Sam, inclusive a dúvida sobre um imóvel ou um bairro (antes essas seguiam um roteiro fixo)
+      if (this.mode === 'api') return this.pedir(false);
       const r = this.offline(text, meta);
       if (r) return this._say(r);
     },
