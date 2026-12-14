@@ -3827,6 +3827,7 @@ p{text-wrap:pretty}
     // O roteiro guiado abaixo (offline) só roda na demonstração sem servidor (arquivo aberto direto no computador).
     isOpen: false, started: false, busy: Promise.resolve(), gen: 0, mode: CONFIG.online ? 'api' : 'offline',
     messages: [], // histórico só em memória (nada de PII no localStorage)
+    pendentes: [], // rodada 214: perguntas para a equipe feitas antes de o visitante deixar contato (só em memória)
     s: { step: 'perfil', perfil: null, bairro: null, faixa: null, extra: null, imovel: null },
 
     open(ctx = {}) {
@@ -3848,6 +3849,7 @@ p{text-wrap:pretty}
     reset() {
       this.s = { step: 'perfil', perfil: null, bairro: null, faixa: null, extra: null, imovel: null };
       this.messages = [];
+      this.pendentes = [];
       log.innerHTML = '<span class="day">Hoje</span>';
       this.setChips([]);
       this.gen++;   // resposta que ainda estava a caminho nao entra na conversa nova
@@ -3866,12 +3868,21 @@ p{text-wrap:pretty}
       this.typing(true);
       try {
         const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 25000);
-        const res = await fetch(CONFIG.samUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: abertura ? [] : this.messages.slice(-20) }), signal: ctrl.signal });
+        const t0 = Date.now();
+        const corpo = { messages: abertura ? [] : this.messages.slice(-20) };
+        if (!abertura && this.pendentes.length) corpo.pendentes = this.pendentes.slice(0, 5);
+        const res = await fetch(CONFIG.samUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: ctrl.signal });
         clearTimeout(to);
         let data = null; try { data = await res.json(); } catch {}
         const reply = String((data && data.reply) || '').trim();
         if (!reply) throw new Error(String(res.status));
+        // a abertura costuma vir pronta do servidor: o "digitando" aparece por um instante, como nas outras falas
+        if (abertura) { const falta = 650 - (Date.now() - t0); if (falta > 0) await new Promise(r => setTimeout(r, falta)); }
         if (gen !== this.gen) return;
+        // pergunta que o Sam não tinha como responder: sem contato, fica guardada até o visitante deixar o WhatsApp ou e-mail
+        if (data.pendentes_ok) this.pendentes = [];
+        if (Array.isArray(data.pergunta_pendente)) data.pergunta_pendente.map(String).forEach(q => { if (q && !this.pendentes.includes(q)) this.pendentes.push(q); });
+        this.pendentes = this.pendentes.slice(-5);
         this.typing(false);
         this.falaDoSam(reply, Array.isArray(data.sugestoes) ? data.sugestoes.map(String) : []);
       } catch {
@@ -3916,13 +3927,13 @@ p{text-wrap:pretty}
         b.addEventListener('click', e => { e.stopPropagation(); openDetail(it); });
         el.appendChild(b);
       });
-      String(text).split(/(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)])/).forEach((parte, k) => {
-        if (k % 2 === 0) { if (parte) comCodigos(parte); return; }
+      // rodada 214: link em markdown ([Veja mais aqui](https://...)) aparecia cru; agora vira o texto clicável
+      const linkDe = (parte, rotulo) => {
         let u = null; try { u = new URL(parte); } catch {}
-        if (!u || !/^https?:$/.test(u.protocol)) { el.append(parte); return; }
+        if (!u || !/^https?:$/.test(u.protocol)) return null;
         const a = document.createElement('a');
         a.href = u.href; a.target = '_blank'; a.rel = 'noopener';
-        a.textContent = parte.replace(/^https?:\/\/(www\.)?/, '');   // endereço mais curto no balão
+        a.textContent = rotulo || parte.replace(/^https?:\/\/(www\.)?/, '');   // sem rótulo: endereço mais curto no balão
         const m = /^\/imovel\/([^/?#]+)\/?$/.exec(u.pathname);
         if (m && (u.host === location.host || /(^|\.)ailogichub\.com\.br$/.test(u.host))) {
           a.addEventListener('click', e => {
@@ -3933,8 +3944,20 @@ p{text-wrap:pretty}
             openDetail(it);
           });
         }
-        el.appendChild(a);
+        return a;
+      };
+      const comEnderecos = trecho => trecho.split(/(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)])/).forEach((parte, k) => {
+        if (k % 2 === 0) { if (parte) comCodigos(parte); return; }
+        const a = linkDe(parte);
+        if (a) el.appendChild(a); else el.append(parte);
       });
+      const partes = String(text).split(/\[([^\]\n]{1,160})\]\((https?:\/\/[^\s()<>"']+)\)/);
+      for (let k = 0; k < partes.length; k += 3) {
+        if (partes[k]) comEnderecos(partes[k]);
+        if (k + 2 >= partes.length) break;
+        const rotulo = partes[k + 1].trim(), a = linkDe(partes[k + 2], /^https?:\/\//i.test(rotulo) ? '' : rotulo);
+        if (a) el.appendChild(a); else el.append(partes[k + 1] + ' ' + partes[k + 2]);
+      }
     },
     scroll() { log.scrollTo({ top: log.scrollHeight, behavior: reduceMotion.matches ? 'auto' : 'smooth' }); },
     setChips(chips) {
