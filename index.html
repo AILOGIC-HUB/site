@@ -1084,6 +1084,32 @@ p{text-wrap:pretty}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:90;transform:translate(-50%,16px);padding:12px 18px;border-radius:999px;background:rgba(7,17,31,.92);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .4s var(--ease-out)}
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
 
+/* celular (rodada 220): frase do topo inteira, espacos mais justos, textos sobre foto legiveis, rodape alinhado
+   e nada escondido atras do botao do Sam ou do X das janelas */
+@media (max-width:640px){
+  .hero .panel:not([data-feature]) .panel-sub{-webkit-line-clamp:6;line-clamp:6}
+  .section{padding-block:64px}
+  .section.colecao{padding-block:56px}
+  .hood::after{background:linear-gradient(180deg,rgba(6,19,38,0) 18%,rgba(6,19,38,.55) 48%,rgba(6,19,38,.94) 100%)}
+  .hood-cta{white-space:nowrap}
+  .foot-col button{text-align:left}
+  .foot-top > .foot-col:last-child{grid-column:1/-1}
+  .site-footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  #cookies .lead-title{padding-right:48px}
+  .ck-actions .btn{font-size:12px}
+  .lead-tabs{max-width:calc(100% - 48px)}
+  .lead-tabs button{padding:0 12px;font-size:13.5px}
+  .emp-un-acts .cta{min-height:44px}
+  .toast{width:max-content;max-width:calc(100% - 32px);text-align:center}
+  .cookie-more{min-height:44px}
+}
+@media (max-width:420px){
+  .hood-cta{gap:4px;letter-spacing:.06em}
+  .hood-cta .i{width:14px;height:14px}
+  .specs div{padding:12px 12px}
+  .specs dd{font-size:16px}
+}
+
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}

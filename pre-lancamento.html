@@ -503,6 +503,23 @@ body:has(dialog[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* celular (rodada 220): logo com folga no topo, abas sem quebra torta, colunas legíveis e formulário inteiro */
+@media (max-width: 560px) {
+  .header-inner { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; }
+  .header-inner .brand { min-height: 44px; }
+  .hero-credit { font-size: 11px; }
+  .journey-tabs button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-inline: 6px; }
+  .consent input { width: 20px; height: 20px; margin-top: 1px; }
+  .footer-top nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer-top nav { gap: 0 22px; }
+}
+@media (max-width: 480px) {
+  .frictions { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .frictions h3 { font-size: 18px; }
+  .frictions p { font-size: 15px; }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+}
   </style>
 </head>
 <body>

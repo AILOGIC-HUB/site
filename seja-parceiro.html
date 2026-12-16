@@ -375,6 +375,31 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #53d5ff22
 /* botão fixo do celular: aparece depois do topo e some perto dos botões de cadastro */
 .float.movel{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .float.movel:not(.on){transform:translateY(110%)}
+
+/* celular (rodada 220): botões inteiros, toques confortáveis, textos legíveis e a calculadora sem estourar */
+@media(max-width:900px){
+.menu{width:44px;height:44px;display:grid;place-items:center;padding:0;margin-right:-8px}
+.navlinks{gap:0;padding:10px 32px 16px}
+.navlinks a{display:flex;align-items:center;min-height:46px;font-size:15px}
+.navlinks a:after{bottom:8px}
+}
+@media(max-width:600px){
+.top{font-size:11px;letter-spacing:.06em;padding:8px 10px}
+.nav .btn{font-size:12px;min-height:44px;padding:10px 14px}
+.navlinks{padding:8px 18px 14px}
+.actions .btn{flex:1 1 100%;padding:14px 18px}
+.bubble small{font-size:11px}
+.caption{font-size:12px}
+.legend{font-size:12px;gap:6px 12px}
+.matrix-num{font-size:12px}
+.proof-line span{font-size:12px}
+#result{grid-template-columns:minmax(0,1fr);gap:8px}
+.calc-out{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.calc-out span{flex:none}
+.calc-out b{min-width:0;text-align:right;overflow-wrap:anywhere}
+.footer p{font-size:13px}
+.footer a.flink{display:inline-block;padding:8px 0}
+}
 </style></head>
 <body>
 <div class="top">Uma nova forma de fazer negócios imobiliários</div>

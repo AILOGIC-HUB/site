@@ -247,6 +247,21 @@ p{text-wrap:pretty}
 .foot-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--g400)}
 .foot-legal p{margin:0;max-width:760px}
 @media (max-width:760px){.foot-top{grid-template-columns:1fr 1fr}.foot-top > div:first-child{grid-column:1/-1}}
+
+/* celular (rodada 220): nada passa da largura da tela, botoes inteiros e espacos mais justos entre as secoes */
+@media (max-width:640px){
+  .section{padding:64px 0}
+  .fecho{padding:72px 0}
+  .btn{white-space:normal;text-align:center;line-height:1.25;padding-block:10px}
+  .perfis{grid-template-columns:minmax(0,1fr)}
+  .perfil{padding:26px 22px 24px}
+  .perfil .btn{align-self:stretch;padding-inline:16px}
+  .plano .plano-inclui{font-size:12px}
+  .head-cta .btn{white-space:nowrap;padding-block:0}
+}
+@media (max-width:520px){
+  .hero-acts .btn{flex:1 1 100%;padding-inline:16px}
+}
 </style>
 </head>
 <body>
